@@ -1,16 +1,25 @@
 {
-  "short_name": "Aura",
-  "name": "Aura Personal Finance & Expense Manager",
+  "short_name": "Farm & Home",
+  "name": "Farm & Home Daily Tracker",
+  "description": "Simple daily tracker for farming and family expenses, notes, and reminders.",
   "icons": [
     {
-      "src": "/pwa-icon.svg",
-      "type": "image/svg+xml",
-      "sizes": "192x192 512x512"
+      "src": "./icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
     }
   ],
-  "start_url": "/",
-  "background_color": "#090d16",
-  "theme_color": "#090d16",
+  "start_url": "./",
+  "scope": "./",
+  "background_color": "#f4f7f5",
+  "theme_color": "#059669",
   "display": "standalone",
   "orientation": "portrait"
 }

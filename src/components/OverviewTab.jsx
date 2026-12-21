@@ -1,199 +1,294 @@
 import React from 'react';
 import { useFinance } from '../context/FinanceContext';
 import { formatCurrency, formatDate, CATEGORIES } from '../utils/formatters';
+import CategoryIcon from './CategoryIcon';
 import {
   TrendingUp,
   TrendingDown,
-  PlusCircle,
-  ArrowRight,
-  ShieldCheck,
-  CreditCard,
-  Zap,
-  Activity,
-  Layers
+  Sprout,
+  Home,
+  Plus,
+  NotebookPen,
+  Bell,
+  BarChart3,
+  Pin,
+  ChevronRight,
+  AlertTriangle
 } from 'lucide-react';
 
 export default function OverviewTab() {
   const {
     transactions,
+    notes,
     currency,
-    netBalance,
-    totalIncome,
-    totalExpense,
-    savingsRate,
-    monthlyRecurringExpense,
-    setIsAddModalOpen,
+    summary,
+    openQuickAdd,
+    openHistoryWith,
     setActiveTab,
-    deleteTransaction,
-    setEditingTransaction
+    setEditingTransaction,
+    setIsAddModalOpen
   } = useFinance();
 
-  const recentTransactions = transactions.slice(0, 5);
+  const currentMonthName = new Date().toLocaleDateString('en-IN', { month: 'long' });
+  const recentTx = transactions.slice(0, 5);
+  const pinnedNotes = notes.filter((n) => n.pinned).slice(0, 2);
+  const hasOverdue = summary.overdueAlerts.length > 0;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      {/* Hero Financial Summary Card */}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      {/* Hero Monthly Card */}
       <div className="hero-card">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-          <span className="hero-label">Net Available Wealth</span>
-          <span
-            style={{
-              fontSize: '0.75rem',
-              fontWeight: 700,
-              padding: '4px 10px',
-              borderRadius: '999px',
-              background: 'rgba(52, 211, 153, 0.15)',
-              color: '#34d399',
-              border: '1px solid rgba(52, 211, 153, 0.3)'
-            }}
-          >
-            {savingsRate.toFixed(1)}% Saved
+        <div className="hero-top">
+          <span className="hero-label">{currentMonthName} Balance</span>
+          <span className="hero-today-pill">
+            Today: {formatCurrency(summary.todayExpense, currency)}
           </span>
         </div>
 
-        <div className="hero-amount">{formatCurrency(netBalance, currency)}</div>
+        <div className="hero-amount">
+          {summary.monthBalance < 0 ? '-' : ''}
+          {formatCurrency(Math.abs(summary.monthBalance), currency)}
+        </div>
 
-        <div className="hero-grid">
-          <div className="hero-stat-item">
-            <span className="stat-lbl" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <TrendingUp size={12} color="#34d399" /> Income
+        <div className="hero-stats">
+          <div className="hero-stat">
+            <span className="hero-stat-lbl">
+              <TrendingUp size={13} /> Income (Month)
             </span>
-            <span className="stat-val text-income">+{formatCurrency(totalIncome, currency)}</span>
+            <span className="hero-stat-val">+{formatCurrency(summary.monthIncome, currency)}</span>
           </div>
-
-          <div className="hero-stat-item">
-            <span className="stat-lbl" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <TrendingDown size={12} color="#f43f5e" /> Expenses
+          <div className="hero-stat">
+            <span className="hero-stat-lbl">
+              <TrendingDown size={13} /> Spent (Month)
             </span>
-            <span className="stat-val text-expense">-{formatCurrency(totalExpense, currency)}</span>
+            <span className="hero-stat-val">-{formatCurrency(summary.monthExpense, currency)}</span>
           </div>
         </div>
       </div>
 
-      {/* Quick Action Grid */}
-      <div className="quick-actions-row">
-        <button
-          className="action-btn btn-primary"
-          onClick={() => setIsAddModalOpen(true)}
+      {/* Due / Overdue Alert Banner */}
+      {summary.dueAlertCount > 0 && (
+        <div
+          className={`alert-strip ${hasOverdue ? 'overdue' : ''}`}
+          onClick={() => setActiveTab('alerts')}
         >
-          <PlusCircle size={18} />
-          <span>New Entry</span>
-        </button>
-
-        <button
-          className="action-btn btn-secondary"
-          onClick={() => setActiveTab('budgets')}
-        >
-          <Zap size={18} color="#38bdf8" />
-          <span>Check Budgets</span>
-        </button>
-      </div>
-
-      {/* Monthly Recurring Subscription Banner */}
-      <div
-        className="glass-panel"
-        style={{
-          padding: '16px 20px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          cursor: 'pointer'
-        }}
-        onClick={() => setActiveTab('subscriptions')}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <div
-            style={{
-              width: '40px',
-              height: '40px',
-              borderRadius: '12px',
-              background: 'rgba(192, 132, 252, 0.15)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#c084fc'
-            }}
-          >
-            <CreditCard size={20} />
-          </div>
-          <div>
-            <div style={{ fontSize: '0.9rem', fontWeight: 700 }}>Monthly Subscriptions</div>
-            <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-              {formatCurrency(monthlyRecurringExpense, currency)} / month recurring
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+            <AlertTriangle
+              size={19}
+              color={hasOverdue ? 'var(--expense)' : 'var(--warn)'}
+              style={{ flexShrink: 0 }}
+            />
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: '0.86rem', fontWeight: 800 }}>
+                {hasOverdue
+                  ? `${summary.overdueAlerts.length} Overdue Alert${summary.overdueAlerts.length > 1 ? 's' : ''}`
+                  : `${summary.todayAlerts.length} Alert${summary.todayAlerts.length > 1 ? 's' : ''} Today`}
+              </div>
+              <div
+                style={{
+                  fontSize: '0.74rem',
+                  color: 'var(--text-secondary)',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis'
+                }}
+              >
+                {(summary.overdueAlerts[0] || summary.todayAlerts[0])?.title}
+              </div>
             </div>
           </div>
+          <ChevronRight size={18} color="var(--text-secondary)" style={{ flexShrink: 0 }} />
         </div>
-        <ArrowRight size={18} color="var(--text-muted)" />
+      )}
+
+      {/* Farm vs Family Split */}
+      <div className="split-grid">
+        <button className="split-card" onClick={() => openHistoryWith('farm', 'all')}>
+          <div className="split-head">
+            <span className="split-dot" style={{ background: 'var(--farm-soft)', color: 'var(--farm)' }}>
+              <Sprout size={15} />
+            </span>
+            <span>Farm Spent</span>
+          </div>
+          <div className="split-amount" style={{ color: 'var(--farm)' }}>
+            {formatCurrency(summary.monthFarmExpense, currency)}
+          </div>
+          <div className="split-sub">
+            Earned {formatCurrency(summary.monthFarmIncome, currency)}
+          </div>
+        </button>
+
+        <button className="split-card" onClick={() => openHistoryWith('family', 'all')}>
+          <div className="split-head">
+            <span className="split-dot" style={{ background: 'var(--family-soft)', color: 'var(--family)' }}>
+              <Home size={15} />
+            </span>
+            <span>Family Spent</span>
+          </div>
+          <div className="split-amount" style={{ color: 'var(--family)' }}>
+            {formatCurrency(summary.monthFamilyExpense, currency)}
+          </div>
+          <div className="split-sub">
+            Earned {formatCurrency(summary.monthFamilyIncome, currency)}
+          </div>
+        </button>
       </div>
 
-      {/* Recent Activity Feed Header */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <h3 style={{ fontSize: '1rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Activity size={18} color="#38bdf8" />
-            Recent Activity
-          </h3>
-          <button
-            onClick={() => setActiveTab('transactions')}
-            style={{
-              background: 'none',
-              border: 'none',
-              color: 'var(--accent-cyan)',
-              fontSize: '0.82rem',
-              fontWeight: 700,
-              cursor: 'pointer'
-            }}
-          >
+      {/* Quick Actions */}
+      <div className="quick-grid">
+        <button
+          className="quick-tile"
+          onClick={() => openQuickAdd({ type: 'expense', scope: 'farm' })}
+        >
+          <span className="quick-tile-icon" style={{ background: 'var(--farm-soft)', color: 'var(--farm)' }}>
+            <Plus size={19} strokeWidth={2.6} />
+          </span>
+          <span>Farm Spend</span>
+        </button>
+
+        <button
+          className="quick-tile"
+          onClick={() => openQuickAdd({ type: 'expense', scope: 'family' })}
+        >
+          <span className="quick-tile-icon" style={{ background: 'var(--family-soft)', color: 'var(--family)' }}>
+            <Plus size={19} strokeWidth={2.6} />
+          </span>
+          <span>Home Spend</span>
+        </button>
+
+        <button className="quick-tile" onClick={() => setActiveTab('notes')}>
+          <span className="quick-tile-icon" style={{ background: 'var(--warn-soft)', color: 'var(--warn)' }}>
+            <NotebookPen size={18} />
+          </span>
+          <span>Add Note</span>
+        </button>
+
+        <button className="quick-tile" onClick={() => setActiveTab('reports')}>
+          <span className="quick-tile-icon" style={{ background: 'var(--bg-subtle)', color: 'var(--text-main)' }}>
+            <BarChart3 size={18} />
+          </span>
+          <span>Reports</span>
+        </button>
+      </div>
+
+      {/* Udhar / Credit Reminder Pill if any */}
+      {summary.totalCreditPending > 0 && (
+        <div
+          className="card"
+          style={{
+            padding: '11px 14px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            fontSize: '0.8rem',
+            cursor: 'pointer'
+          }}
+          onClick={() => openHistoryWith('all', 'udhar')}
+        >
+          <span style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>
+            Credit / Udhar logged total
+          </span>
+          <strong style={{ color: 'var(--warn)' }}>
+            {formatCurrency(summary.totalCreditPending, currency)}
+          </strong>
+        </div>
+      )}
+
+      {/* Pinned Notes Preview */}
+      {pinnedNotes.length > 0 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <div className="section-head">
+            <h3 className="section-title">
+              <Pin size={16} color="var(--warn)" /> Pinned Notes
+            </h3>
+            <button className="link-btn" onClick={() => setActiveTab('notes')}>
+              All Notes
+            </button>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            {pinnedNotes.map((note) => (
+              <div
+                key={note.id}
+                className="card"
+                style={{ padding: '12px 14px', cursor: 'pointer' }}
+                onClick={() => setActiveTab('notes')}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                  <strong style={{ fontSize: '0.88rem' }}>{note.title}</strong>
+                  <span className={`scope-badge ${note.tag === 'Farm' ? 'farm' : note.tag === 'Family' ? 'family' : 'general'}`}>
+                    {note.tag}
+                  </span>
+                </div>
+                {note.content && (
+                  <p
+                    style={{
+                      fontSize: '0.78rem',
+                      color: 'var(--text-secondary)',
+                      marginTop: '4px',
+                      display: '-webkit-box',
+                      WebkitLineClamp: 2,
+                      WebkitBoxOrient: 'vertical',
+                      overflow: 'hidden'
+                    }}
+                  >
+                    {note.content}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Recent Entries */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        <div className="section-head">
+          <h3 className="section-title">Recent Entries</h3>
+          <button className="link-btn" onClick={() => setActiveTab('transactions')}>
             See All
           </button>
         </div>
 
-        {recentTransactions.length === 0 ? (
-          <div className="glass-panel" style={{ padding: '30px', textAlign: 'center', color: 'var(--text-muted)' }}>
-            No transactions yet. Tap <strong>New Entry</strong> to log one!
+        {recentTx.length === 0 ? (
+          <div className="card empty-box">
+            <Bell size={24} color="var(--text-muted)" />
+            <p>No entries yet. Tap the <strong>+</strong> button below to add today&apos;s spending.</p>
           </div>
         ) : (
           <div className="tx-list">
-            {recentTransactions.map((tx) => {
-              const catMeta = CATEGORIES[tx.category] || CATEGORIES.Other;
+            {recentTx.map((tx) => {
+              const cat = CATEGORIES[tx.category] || { icon: 'Tag', color: '#64748b', bg: 'rgba(100,116,139,0.14)' };
               return (
-                <div key={tx.id} className="tx-item">
+                <div
+                  key={tx.id}
+                  className="tx-item"
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => {
+                    setEditingTransaction(tx);
+                    setIsAddModalOpen(true);
+                  }}
+                >
                   <div className="tx-left">
-                    <div
-                      className="tx-icon-box"
-                      style={{ background: catMeta.bg, color: catMeta.color }}
-                    >
-                      <Layers size={20} />
+                    <div className="tx-icon" style={{ background: cat.bg, color: cat.color }}>
+                      <CategoryIcon name={cat.icon} size={19} />
                     </div>
-                    <div className="tx-details">
+                    <div className="tx-info">
                       <span className="tx-title">{tx.title}</span>
-                      <span className="tx-sub">
+                      <span className="tx-meta">
+                        <span className={`scope-badge ${tx.scope === 'farm' ? 'farm' : 'family'}`}>
+                          {tx.scope === 'farm' ? 'Farm' : 'Family'}
+                        </span>
                         <span>{formatDate(tx.date)}</span>
                         <span>•</span>
-                        <span>{tx.paymentMethod}</span>
+                        <span>{tx.paymentMethod.replace(' (PhonePe/GPay)', '')}</span>
                       </span>
                     </div>
                   </div>
-
                   <div className="tx-right">
                     <span className={`tx-amount ${tx.type === 'income' ? 'text-income' : 'text-expense'}`}>
-                      {tx.type === 'income' ? '+' : '-'}{formatCurrency(tx.amount, currency)}
+                      {tx.type === 'income' ? '+' : '-'}
+                      {formatCurrency(tx.amount, currency)}
                     </span>
-                    <button
-                      onClick={() => {
-                        setEditingTransaction(tx);
-                        setIsAddModalOpen(true);
-                      }}
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        color: 'var(--text-muted)',
-                        fontSize: '0.72rem',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      Edit
-                    </button>
                   </div>
                 </div>
               );

@@ -1,174 +1,163 @@
-// Realistic seed data for immediate visual delight
+import { getRelativeDateISO } from './formatters';
 
-const getRecentDate = (daysAgo) => {
-  const d = new Date();
-  d.setDate(d.getDate() - daysAgo);
-  return d.toISOString().split('T')[0];
-};
+// Realistic starter examples for Farming & Family daily tracking.
+// Users can clear all data in one tap from Settings anytime.
 
 export const INITIAL_TRANSACTIONS = [
   {
-    id: 'tx-1',
-    title: 'Monthly Salary Deposit',
-    amount: 4850.00,
+    id: 'tx-fh-1',
+    title: 'Urea & DAP Fertilizer (2 Bags)',
+    amount: 2700,
+    type: 'expense',
+    scope: 'farm',
+    category: 'Fertilizer',
+    paymentMethod: 'Cash',
+    date: getRelativeDateISO(0),
+    notes: 'For north plot paddy crop'
+  },
+  {
+    id: 'tx-fh-2',
+    title: 'Morning Groceries & Vegetables',
+    amount: 460,
+    type: 'expense',
+    scope: 'family',
+    category: 'Groceries',
+    paymentMethod: 'UPI (PhonePe/GPay)',
+    date: getRelativeDateISO(0),
+    notes: 'Rice, dal, oil & vegetables'
+  },
+  {
+    id: 'tx-fh-3',
+    title: 'Milk Collection Payment',
+    amount: 3200,
     type: 'income',
-    category: 'Income',
+    scope: 'farm',
+    category: 'Milk / Dairy',
     paymentMethod: 'Bank Transfer',
-    date: getRecentDate(1),
-    notes: 'Primary monthly compensation deposit'
+    date: getRelativeDateISO(-1),
+    notes: 'Weekly dairy cooperative payout'
   },
   {
-    id: 'tx-2',
-    title: 'App Store - iCloud & Apple Music',
-    amount: 14.99,
+    id: 'tx-fh-4',
+    title: 'Field Workers (3 Helpers)',
+    amount: 1500,
     type: 'expense',
-    category: 'Subscriptions',
-    paymentMethod: 'Apple Pay',
-    date: getRecentDate(1),
-    notes: 'Family storage + Lossless audio stream'
+    scope: 'farm',
+    category: 'Labor',
+    paymentMethod: 'Cash',
+    date: getRelativeDateISO(-1),
+    notes: 'Weeding & bund cleaning'
   },
   {
-    id: 'tx-3',
-    title: 'Whole Foods Market',
-    amount: 142.50,
+    id: 'tx-fh-5',
+    title: 'Tractor Diesel',
+    amount: 1850,
     type: 'expense',
-    category: 'Food',
-    paymentMethod: 'Credit Card',
-    date: getRecentDate(2),
-    notes: 'Organic groceries & produce'
+    scope: 'farm',
+    category: 'Diesel',
+    paymentMethod: 'UPI (PhonePe/GPay)',
+    date: getRelativeDateISO(-3),
+    notes: '20 litres diesel for ploughing'
   },
   {
-    id: 'tx-4',
-    title: 'Uber Ride to Airport',
-    amount: 38.20,
+    id: 'tx-fh-6',
+    title: 'Home Electricity Bill',
+    amount: 920,
     type: 'expense',
-    category: 'Transportation',
-    paymentMethod: 'Credit Card',
-    date: getRecentDate(3),
-    notes: 'Early flight transportation'
+    scope: 'family',
+    category: 'Bills',
+    paymentMethod: 'UPI (PhonePe/GPay)',
+    date: getRelativeDateISO(-4),
+    notes: 'Monthly power bill'
   },
   {
-    id: 'tx-5',
-    title: 'Freelance UI Design Project',
-    amount: 1200.00,
-    type: 'income',
-    category: 'Freelance',
-    paymentMethod: 'Bank Transfer',
-    date: getRecentDate(4),
-    notes: 'Milestone 2 payout'
-  },
-  {
-    id: 'tx-6',
-    title: 'Netflix Premium 4K',
-    amount: 22.99,
+    id: 'tx-fh-7',
+    title: 'Medical Store & Checkup',
+    amount: 650,
     type: 'expense',
-    category: 'Subscriptions',
-    paymentMethod: 'Credit Card',
-    date: getRecentDate(5),
-    notes: 'Monthly streaming plan'
-  },
-  {
-    id: 'tx-7',
-    title: 'Electric & Power Grid',
-    amount: 98.40,
-    type: 'expense',
-    category: 'Utilities',
-    paymentMethod: 'Debit Card',
-    date: getRecentDate(7),
-    notes: 'Monthly electricity bill'
-  },
-  {
-    id: 'tx-8',
-    title: 'Blue Bottle Specialty Coffee',
-    amount: 18.75,
-    type: 'expense',
-    category: 'Food',
-    paymentMethod: 'Apple Pay',
-    date: getRecentDate(8),
-    notes: 'Single origin espresso beans'
-  },
-  {
-    id: 'tx-9',
-    title: 'Equinox Gym Membership',
-    amount: 180.00,
-    type: 'expense',
+    scope: 'family',
     category: 'Health',
-    paymentMethod: 'Credit Card',
-    date: getRecentDate(10),
-    notes: 'Monthly access & personal training pass'
+    paymentMethod: 'Cash',
+    date: getRelativeDateISO(-6),
+    notes: 'Tablets for parents'
   },
   {
-    id: 'tx-10',
-    title: 'Keychron Mechanical Keyboard',
-    amount: 129.00,
-    type: 'expense',
-    category: 'Shopping',
-    paymentMethod: 'Credit Card',
-    date: getRecentDate(12),
-    notes: 'Wireless RGB desk setup upgrade'
+    id: 'tx-fh-8',
+    title: 'Local Vegetable Harvest Sale',
+    amount: 8500,
+    type: 'income',
+    scope: 'farm',
+    category: 'Crop Sale',
+    paymentMethod: 'Cash',
+    date: getRelativeDateISO(-7),
+    notes: 'Tomato & chili crates at mandi'
+  }
+];
+
+export const INITIAL_NOTES = [
+  {
+    id: 'note-fh-1',
+    title: 'North Plot Spray Schedule',
+    content: 'Check leaves after 3 days of rainfall. Next pesticide spray planned for early morning around 7 AM when wind is low.',
+    tag: 'Farm',
+    pinned: true,
+    updatedAt: new Date(Date.now() - 1000 * 60 * 90).toISOString()
+  },
+  {
+    id: 'note-fh-2',
+    title: 'Udhar / Credit to Track',
+    content: 'Ramesh fertilizer shop: ₹1,200 pending (will settle after next milk payout).',
+    tag: 'Farm',
+    pinned: true,
+    updatedAt: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString()
+  },
+  {
+    id: 'note-fh-3',
+    title: 'Monthly Home Shopping List',
+    content: 'Cooking oil 2L, sugar 2kg, tea powder, soap, notebooks for kids.',
+    tag: 'Family',
+    pinned: false,
+    updatedAt: new Date(Date.now() - 1000 * 60 * 60 * 48).toISOString()
+  }
+];
+
+export const INITIAL_ALERTS = [
+  {
+    id: 'alert-fh-1',
+    title: 'Water pump motor check & irrigation',
+    notes: 'Run east borewell line for 2 hours',
+    tag: 'Farm',
+    amount: '',
+    dueDate: getRelativeDateISO(0),
+    dueTime: '06:30',
+    repeat: 'daily',
+    done: false
+  },
+  {
+    id: 'alert-fh-2',
+    title: 'Pay Ramesh fertilizer balance',
+    notes: 'Pending credit from last week',
+    tag: 'Bill/EMI',
+    amount: 1200,
+    dueDate: getRelativeDateISO(2),
+    dueTime: '10:00',
+    repeat: 'none',
+    done: false
+  },
+  {
+    id: 'alert-fh-3',
+    title: 'School fee & bus pass',
+    notes: 'Pay before the 10th of next month',
+    tag: 'Family',
+    amount: 2500,
+    dueDate: getRelativeDateISO(6),
+    dueTime: '09:30',
+    repeat: 'monthly',
+    done: false
   }
 ];
 
 export const INITIAL_BUDGETS = {
-  Food: 600,
-  Housing: 1800,
-  Transportation: 300,
-  Subscriptions: 150,
-  Shopping: 400,
-  Entertainment: 250,
-  Utilities: 200,
-  Health: 250,
+  farmMonthly: 20000,
+  familyMonthly: 12000
 };
-
-export const INITIAL_SUBSCRIPTIONS = [
-  {
-    id: 'sub-1',
-    name: 'Netflix Ultra HD',
-    amount: 22.99,
-    cycle: 'monthly',
-    category: 'Subscriptions',
-    nextBilling: getRecentDate(-20),
-    active: true,
-    color: '#e50914'
-  },
-  {
-    id: 'sub-2',
-    name: 'Spotify Premium',
-    amount: 11.99,
-    cycle: 'monthly',
-    category: 'Subscriptions',
-    nextBilling: getRecentDate(-12),
-    active: true,
-    color: '#1db954'
-  },
-  {
-    id: 'sub-3',
-    name: 'ChatGPT Plus',
-    amount: 20.00,
-    cycle: 'monthly',
-    category: 'Subscriptions',
-    nextBilling: getRecentDate(-5),
-    active: true,
-    color: '#10a37f'
-  },
-  {
-    id: 'sub-4',
-    name: 'iCloud 2TB Storage',
-    amount: 9.99,
-    cycle: 'monthly',
-    category: 'Subscriptions',
-    nextBilling: getRecentDate(-18),
-    active: true,
-    color: '#38bdf8'
-  },
-  {
-    id: 'sub-5',
-    name: 'Equinox Fitness Club',
-    amount: 180.00,
-    cycle: 'monthly',
-    category: 'Health',
-    nextBilling: getRecentDate(-2),
-    active: true,
-    color: '#34d399'
-  }
-];

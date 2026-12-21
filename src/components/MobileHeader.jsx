@@ -1,98 +1,64 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useFinance } from '../context/FinanceContext';
-import { CURRENCIES } from '../utils/formatters';
-import { Sparkles, Globe, ChevronDown } from 'lucide-react';
+import { Sun, Moon, Settings } from 'lucide-react';
 
 export default function MobileHeader() {
-  const { currency, setCurrency, activeTab } = useFinance();
-  const [showCurrencyDropdown, setShowCurrencyDropdown] = useState(false);
+  const { activeTab, setActiveTab, theme, toggleTheme } = useFinance();
 
-  const activeCurrencyObj = CURRENCIES.find((c) => c.code === currency) || CURRENCIES[0];
-
-  const getTabTitle = () => {
+  const getTitle = () => {
     switch (activeTab) {
-      case 'transactions': return 'All Transactions';
-      case 'budgets': return 'Budgets & Health';
-      case 'subscriptions': return 'Sub Tracker';
-      case 'analytics': return 'Financial Insights';
-      case 'settings': return 'App Preferences';
-      default: return 'Overview';
+      case 'transactions':
+        return 'Daily History';
+      case 'notes':
+        return 'My Notes';
+      case 'alerts':
+        return 'Alerts & Bills';
+      case 'reports':
+        return 'Reports & Limits';
+      case 'settings':
+        return 'Settings';
+      case 'overview':
+      default:
+        return 'Farm & Home';
     }
   };
 
-  const todayFormatted = new Date().toLocaleDateString('en-US', {
+  const todayFormatted = new Date().toLocaleDateString('en-IN', {
     weekday: 'short',
-    month: 'short',
-    day: 'numeric'
+    day: 'numeric',
+    month: 'short'
   });
 
   return (
     <header className="mobile-header">
-      <div className="user-badge">
-        <div className="avatar-ring">
-          <div className="avatar-inner">
-            <Sparkles size={20} color="#38bdf8" />
-          </div>
+      <div className="brand-group" onClick={() => setActiveTab('overview')} style={{ cursor: 'pointer' }}>
+        <div className="brand-icon">
+          <img src="./icon-180.png" alt="Farm & Home" />
         </div>
-        <div className="header-title-group">
-          <h1>{getTabTitle()}</h1>
-          <p>{todayFormatted} • Private Vault</p>
+        <div className="header-titles">
+          <h1>{getTitle()}</h1>
+          <p>{todayFormatted} • Offline Ready</p>
         </div>
       </div>
 
-      <div style={{ position: 'relative' }}>
+      <div className="header-actions">
         <button
-          className="currency-pill-btn"
-          onClick={() => setShowCurrencyDropdown(!showCurrencyDropdown)}
-          title="Change Currency"
+          className="icon-btn"
+          onClick={toggleTheme}
+          title={theme === 'light' ? 'Switch to Dark mode' : 'Switch to Sunlight mode'}
+          aria-label="Toggle theme"
         >
-          <Globe size={14} color="#38bdf8" />
-          <span>{activeCurrencyObj.symbol} {activeCurrencyObj.code}</span>
-          <ChevronDown size={14} color="#94a3b8" />
+          {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
         </button>
 
-        {showCurrencyDropdown && (
-          <div
-            className="glass-panel"
-            style={{
-              position: 'absolute',
-              top: 'calc(100% + 8px)',
-              right: 0,
-              zIndex: 150,
-              minWidth: '170px',
-              padding: '6px',
-              boxShadow: '0 12px 30px rgba(0,0,0,0.6)',
-              borderRadius: '16px'
-            }}
-          >
-            {CURRENCIES.map((c) => (
-              <button
-                key={c.code}
-                onClick={() => {
-                  setCurrency(c.code);
-                  setShowCurrencyDropdown(false);
-                }}
-                style={{
-                  width: '100%',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  padding: '10px 12px',
-                  background: currency === c.code ? 'rgba(56, 189, 248, 0.15)' : 'none',
-                  border: 'none',
-                  borderRadius: '10px',
-                  color: currency === c.code ? '#38bdf8' : '#f8fafc',
-                  fontSize: '0.85rem',
-                  fontWeight: currency === c.code ? '700' : '500',
-                  cursor: 'pointer'
-                }}
-              >
-                <span>{c.name}</span>
-                <span style={{ fontFamily: 'var(--font-mono)' }}>{c.symbol}</span>
-              </button>
-            ))}
-          </div>
-        )}
+        <button
+          className={`icon-btn ${activeTab === 'settings' ? 'active' : ''}`}
+          onClick={() => setActiveTab(activeTab === 'settings' ? 'overview' : 'settings')}
+          title="Settings & iPhone Install"
+          aria-label="Settings"
+        >
+          <Settings size={18} />
+        </button>
       </div>
     </header>
   );
